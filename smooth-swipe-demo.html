@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Smooth Swipe Card Demo (iPhone Safari Safer)</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #111827 100%);
+      color: #fff;
+    }
+    body {
+      overscroll-behavior: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      touch-action: pan-y pinch-zoom;
+      overscroll-behavior-x: contain;
+      overscroll-behavior-y: none;
+    }
+
+    .track {
+      display: flex;
+      width: 300vw;
+      height: 100%;
+      will-change: transform;
+      transform: translate3d(0,0,0);
+      transition: transform 0.32s cubic-bezier(.22,.8,.2,1);
+    }
+
+    .page {
+      width: 100vw;
+      height: 100vh;
+      flex: 0 0 100vw;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(88vw, 420px);
+      min-height: min(68vh, 540px);
+      border-radius: 28px;
+      padding: 28px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.08);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      will-change: transform;
+      transform: translate3d(0,0,0);
+    }
+
+    .page:nth-child(1) .card { background: linear-gradient(180deg, rgba(37,99,235,.25), rgba(59,130,246,.12)); }
+    .page:nth-child(2) .card { background: linear-gradient(180deg, rgba(147,51,234,.25), rgba(168,85,247,.12)); }
+    .page:nth-child(3) .card { background: linear-gradient(180deg, rgba(5,150,105,.25), rgba(16,185,129,.12)); }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .72;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 7vw, 48px);
+      line-height: 1.05;
+    }
+
+    p {
+      margin: 0 0 24px;
+      line-height: 1.6;
+      font-size: 16px;
+      opacity: .92;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 120px;
+      height: 46px;
+      padding: 0 18px;
+      text-decoration: none;
+      color: white;
+      border-radius: 999px;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.18);
+      font-weight: 600;
+    }
+
+    .hint {
+      position: absolute;
+      top: max(16px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      font-size: 13px;
+      opacity: .75;
+      padding: 10px 14px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+    }
+
+    .indicator {
+      position: absolute;
+      left: 50%;
+      bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 10;
+    }
+
+    .dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: rgba(255,255,255,.3);
+      transition: all .25s ease;
+    }
+    .dot.active {
+      width: 24px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.95);
+    }
+  </style>
+</head>
+<body>
+  <div class="viewport" id="viewport">
+    <div class="hint">부드러운 스와이프 버전 · 좌우로 넘겨보세요</div>
+
+    <div class="track" id="track">
+      <section class="page">
+        <div class="card">
+          <div class="eyebrow">Previous Style</div>
+          <h1>Smooth Swipe</h1>
+          <p>손가락을 따라가는 느낌을 우선한 버전입니다. 드래그 중에는 트랙 이동을 중심으로만 처리해 iPhone Safari에서도 비교적 매끈하게 느껴지도록 구성했습니다.</p>
+          <a class="button" href="#">Start</a>
+        </div>
+      </section>
+      <section class="page">
+        <div class="card">
+          <div class="eyebrow">Previous Style</div>
+          <h1>Light Motion</h1>
+          <p>카드 자체의 3D 회전은 거의 주지 않고, 페이지 이동과 미세한 기울기 정도만 넣었습니다. 실사용에 가까운 체감용 샘플입니다.</p>
+          <a class="button" href="#">Explore</a>
+        </div>
+      </section>
+      <section class="page">
+        <div class="card">
+          <div class="eyebrow">Previous Style</div>
+          <h1>Edge Safe</h1>
+          <p>화면 좌우 끝에서는 스와이프를 잡지 않아서 Safari의 뒤로 가기/앞으로 가기 제스처와 충돌 가능성을 줄였습니다.</p>
+          <a class="button" href="#">Finish</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="indicator" id="indicator">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <script>
+    const viewport = document.getElementById('viewport');
+    const track = document.getElementById('track');
+    const dots = [...document.querySelectorAll('.dot')];
+    const pageCount = 3;
+
+    let index = 0;
+    let startX = 0;
+    let startY = 0;
+    let currentX = 0;
+    let dragging = false;
+    let axisLocked = null;
+    let blockSwipe = false;
+
+    const EDGE_GUARD = 24;
+    const LOCK_THRESHOLD = 8;
+    const SWIPE_THRESHOLD_RATIO = 0.18;
+
+    function setTransform(x) {
+      track.style.transform = `translate3d(${x}px,0,0)`;
+    }
+
+    function snapTo(i, animate = true) {
+      index = Math.max(0, Math.min(i, pageCount - 1));
+      track.style.transition = animate ? 'transform 0.32s cubic-bezier(.22,.8,.2,1)' : 'none';
+      setTransform(-index * window.innerWidth);
+      dots.forEach((dot, idx) => dot.classList.toggle('active', idx === index));
+    }
+
+    function begin(clientX, clientY) {
+      const vw = window.innerWidth;
+      blockSwipe = clientX <= EDGE_GUARD || clientX >= vw - EDGE_GUARD;
+      dragging = !blockSwipe;
+      axisLocked = null;
+      startX = currentX = clientX;
+      startY = clientY;
+      track.style.transition = 'none';
+    }
+
+    function move(clientX, clientY, event) {
+      if (!dragging || blockSwipe) return;
+
+      currentX = clientX;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+
+      if (!axisLocked) {
+        if (Math.abs(dx) < LOCK_THRESHOLD && Math.abs(dy) < LOCK_THRESHOLD) return;
+        axisLocked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+
+      if (axisLocked === 'y') return;
+
+      if (event && event.cancelable) event.preventDefault();
+
+      let nextX = -index * window.innerWidth + dx;
+
+      if ((index === 0 && dx > 0) || (index === pageCount - 1 && dx < 0)) {
+        nextX = -index * window.innerWidth + dx * 0.35;
+      }
+
+      setTransform(nextX);
+    }
+
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+
+      if (blockSwipe || axisLocked !== 'x') {
+        snapTo(index);
+        return;
+      }
+
+      const dx = currentX - startX;
+      const threshold = window.innerWidth * SWIPE_THRESHOLD_RATIO;
+
+      if (dx < -threshold && index < pageCount - 1) index += 1;
+      if (dx > threshold && index > 0) index -= 1;
+
+      snapTo(index);
+    }
+
+    viewport.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      begin(t.clientX, t.clientY);
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      const t = e.touches[0];
+      move(t.clientX, t.clientY, e);
+    }, { passive: false });
+
+    viewport.addEventListener('touchend', end, { passive: true });
+    viewport.addEventListener('touchcancel', end, { passive: true });
+
+    viewport.addEventListener('mousedown', (e) => begin(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => move(e.clientX, e.clientY));
+    window.addEventListener('mouseup', end);
+
+    window.addEventListener('resize', () => snapTo(index, false));
+
+    snapTo(0, false);
+  </script>
+</body>
+</html>
